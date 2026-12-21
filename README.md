@@ -23,6 +23,8 @@ Requirements: Go, `uv`, git and apt. The scripts default to `/home/user/nvidia/n
 
 ## Model-driven tasks with Claude
 
+Shortcut: with `ANTHROPIC_API_KEY` set, `scripts/run-with-claude.sh "your task"` does all of the steps below.
+
 The agent sends OpenAI-style chat requests to the local NOCA router, which converts
 them to Claude's Messages API. `config/agent.local.toml` is already set up for this.
 

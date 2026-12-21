@@ -39,7 +39,7 @@ export XAUTHORITY="$STATE_DIR/Xauthority"
 touch "$XAUTHORITY"
 if ! xdpyinfo >/dev/null 2>&1; then
   xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(mcookie)"
-  nohup Xvfb "$DISPLAY" -screen 0 1920x1080x24 -auth "$XAUTHORITY" >"$STATE_DIR/logs/xvfb.log" 2>&1 &
+  nohup Xvfb "$DISPLAY" -screen 0 1920x1080x24 -auth "$XAUTHORITY" >"$STATE_DIR/logs/xvfb.log" 2>&1 </dev/null &
   for _ in $(seq 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.2; done
   nohup openbox >"$STATE_DIR/logs/openbox.log" 2>&1 &
   for _ in $(seq 25); do wmctrl -m >/dev/null 2>&1 && break; sleep 0.2; done
@@ -52,7 +52,7 @@ listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 start() { # name port cwd cmd...
   local name=$1 port=$2 cwd=$3; shift 3
   if listening "$port"; then echo "$name already on :$port"; return; fi
-  (cd "$cwd" && PYTHONPATH="$CTRL" nohup "$@" >"$STATE_DIR/logs/$name.log" 2>&1 &)
+  (cd "$cwd" && PYTHONPATH="$CTRL" exec nohup "$@") </dev/null >"$STATE_DIR/logs/$name.log" 2>&1 &
   echo "started $name on :$port (log: $STATE_DIR/logs/$name.log)"
 }
 start computer 8000 "$CTRL" env COMPUTER_INTERACTION_PORT=8000 "$PY" -m computer_controller.run_server
