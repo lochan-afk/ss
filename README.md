@@ -1,5 +1,7 @@
 # Running NVIDIA NOCA locally
 
+**On a Mac? Follow [MAC.md](MAC.md).**
+
 Scripts to build and run [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) on a Linux host
 that has **no KVM/Multipass and no Docker daemon**, for example a cloud dev container.
 
