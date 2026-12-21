@@ -1,0 +1,15 @@
+# noca-agent config for the local target started by scripts/start-local-target.sh
+state_dir = "/root/.noca-local/agent-state"
+
+# Needed only for model-driven `run` tasks (not for Lite mode).
+# Set NOCA_AGENT_MODELS__DEFAULT__API_KEY in the environment.
+[models.default]
+model = "REPLACE_WITH_MODEL_ID"
+base_url = "https://integrate.api.nvidia.com/v1"
+
+[services]
+base_host = "localhost"
+computer_use_port = 8000
+browser_port = 8001
+terminal_use_port = 8002
+ca_file = "/root/.noca-local/server-cert.pem"
