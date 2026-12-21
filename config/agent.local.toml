@@ -1,11 +1,23 @@
 # noca-agent config for the local target started by scripts/start-local-target.sh
 state_dir = "/root/.noca-local/agent-state"
 
-# Needed only for model-driven `run` tasks (not for Lite mode).
-# Set NOCA_AGENT_MODELS__DEFAULT__API_KEY in the environment.
+# Models go through the local NOCA router (`noca router start`, 127.0.0.1:8090),
+# which translates OpenAI Chat requests to Claude's Messages API.
+# claude-opus-4-8 is used because the agent forces tool calls, which
+# Claude Opus 5.5 / Sonnet 5.5 / Fable reject.
 [models.default]
-model = "REPLACE_WITH_MODEL_ID"
-base_url = "https://integrate.api.nvidia.com/v1"
+model = "noca/general"
+profile_model = "anthropic:claude-opus-4-8"
+base_url = "http://127.0.0.1:8090/v1"
+api_key = "unused-router-holds-key"
+max_output_tokens = 16000
+
+[models.planner]
+model = "noca/planning"
+profile_model = "anthropic:claude-opus-4-8"
+base_url = "http://127.0.0.1:8090/v1"
+api_key = "unused-router-holds-key"
+max_output_tokens = 16000
 
 [services]
 base_host = "localhost"

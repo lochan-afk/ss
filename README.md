@@ -21,19 +21,27 @@ scripts/lite-demo.sh             # agent drives the desktop/terminal with no mod
 Requirements: Go, `uv`, git and apt. The scripts default to `/home/user/nvidia/noca`; set
 `NOCA_DIR` to use another path. Chromium is taken from `/opt/pw-browsers` if present.
 
-## Model-driven tasks
+## Model-driven tasks with Claude
 
-`run` tasks need an OpenAI-compatible model endpoint that supports tool calls and screenshots.
-Edit `config/agent.local.toml` (`model`, `base_url`), then:
+The agent sends OpenAI-style chat requests to the local NOCA router, which converts
+them to Claude's Messages API. `config/agent.local.toml` is already set up for this.
 
 ```bash
-export NOCA_AGENT_MODELS__DEFAULT__API_KEY=...   # e.g. an NVIDIA API catalog key
+export ANTHROPIC_API_KEY=...        # Anthropic Console API key
+N=/home/user/nvidia/bin/noca
+$N router provider create --name claude --type anthropic --from-existing
+$N router route add --alias noca/planning --provider claude --model claude-opus-4-8 --timeout 600
+$N router route add --alias noca/general  --provider claude --model claude-opus-4-8 --timeout 600
+$N router start
+
 export NOCA_AGENT_SERVICES__AUTH_TOKEN="$(cat ~/.noca-local/service-auth-token)"
 A="/home/user/nvidia/noca/agent/.venv/bin/noca-agent --config config/agent.local.toml"
-$A config --check
-$A run --task-id demo --query "Describe what is on the desktop" --mode sequential
+$A run --task-id demo --query "Describe what is on the desktop" --mode sequential --approve-tools
 $A events --task-id demo --after 0
 ```
+
+Use `claude-opus-4-8`: the agent forces tool calls, which Claude Opus 5.5, Sonnet 5.5 and
+Fable reject with a 400.
 
 ## What does not work here
 
